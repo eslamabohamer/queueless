@@ -182,6 +182,11 @@ section.block p.lead { color: var(--ink-2); margin: 0 0 22px; }
 .err { color: var(--coral); font-weight: 700; }
 .ok-msg { background: var(--mint-bg); color: var(--mint); font-weight: 800; padding: 12px 16px; border-radius: 12px; }
 .err-msg { background: var(--danger-bg); color: var(--coral); font-weight: 800; padding: 12px 16px; border-radius: 12px; }
+.auth-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  margin-top: 18px; border: 2px solid currentColor;
+}
+.auth-banner > span:first-child { flex: 1 1 260px; }
 .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin: 8px 0 18px; }
 .slot {
   border: 2px solid var(--ink); border-radius: 13px; padding: 10px 6px; background: #fff;
@@ -250,6 +255,31 @@ footer { border-top: 2px dashed var(--line); margin-top: 40px; padding: 26px 0 4
   .ticket-stub { border-inline-start: 0; border-top: 3px dashed var(--line); }
   nav.main { margin-inline-start: 0; order: 3; width: 100%; }
 }
+/* print — clean front-desk schedule sheet / single ticket.
+   printWithMode() in App.tsx sets body[data-print]; without it
+   (plain Ctrl+P) we still drop the app chrome. */
+@media print {
+  body { background: #fff; }
+  header.top, footer, .no-print, .skip, .drawer, .drawer-backdrop, .modal-backdrop { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  section.block { padding: 0; }
+  .ticket, .table-wrap, .card, .panel { box-shadow: none; }
+  .ticket-actions, .row-actions { display: none !important; }
+  table { min-width: 0; font-size: 0.92rem; }
+  th, td { padding: 7px 9px; }
+  tr, .ticket { break-inside: avoid; }
+  /* schedule sheet only */
+  body[data-print='schedule'] main section.block > *:not(.print-schedule) { display: none !important; }
+  /* one ticket only (keep ancestors of the target, e.g. the
+     upcoming/history sections in My tickets) */
+  body[data-print='ticket'] main section.block > *:not(.print-target):not(:has(.print-target)),
+  body[data-print='ticket'] main section.block section > *:not(.grid):not(:has(.print-target)) { display: none !important; }
+  body[data-print='ticket'] .ticket:not(.print-target),
+  body[data-print='ticket'] .card { display: none !important; }
+  body[data-print='ticket'] .ticket.print-target { max-width: 640px; margin: 24px auto; }
+  @page { margin: 14mm; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
