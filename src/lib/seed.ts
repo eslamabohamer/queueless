@@ -2,17 +2,16 @@ import type { AppState, Booking, Provider } from './logic';
 import { todayStr, uid } from './logic';
 
 /**
- * Seed data — 100% fictional demo content.
- * Names are invented, phone numbers use the reserved 0100-000-xxxx
- * demo pattern, prices are illustrative. Bookings are generated
- * relative to "today" so the live queue always looks alive.
+ * In-memory fixture mirroring the catalog the API seeds into
+ * PostgreSQL (api/_lib/seed-data.js). Used by unit tests only —
+ * the running app reads everything from the API.
  */
 
 const providers: Provider[] = [
   {
     id: 'clinic',
-    nameAr: 'عيادة النور لطب الأسنان (تجريبي)',
-    nameEn: 'Al-Noor Dental Clinic (demo)',
+    nameAr: 'عيادة النور لطب الأسنان',
+    nameEn: 'Al-Noor Dental Clinic',
     kindAr: 'عيادة أسنان',
     kindEn: 'Dental clinic',
     areaAr: 'مدينة نصر',
@@ -27,8 +26,8 @@ const providers: Provider[] = [
   },
   {
     id: 'physio',
-    nameAr: 'مركز الحركة للعلاج الطبيعي (تجريبي)',
-    nameEn: 'Motion Physio Center (demo)',
+    nameAr: 'مركز الحركة للعلاج الطبيعي',
+    nameEn: 'Motion Physio Center',
     kindAr: 'علاج طبيعي',
     kindEn: 'Physiotherapy',
     areaAr: 'المعادي',
@@ -42,8 +41,8 @@ const providers: Provider[] = [
   },
   {
     id: 'auto',
-    nameAr: 'مركز الصيانة السريعة للسيارات (تجريبي)',
-    nameEn: 'FastFix Auto Service (demo)',
+    nameAr: 'مركز الصيانة السريعة للسيارات',
+    nameEn: 'FastFix Auto Service',
     kindAr: 'صيانة سيارات',
     kindEn: 'Auto maintenance',
     areaAr: '٦ أكتوبر',
@@ -58,8 +57,8 @@ const providers: Provider[] = [
   },
   {
     id: 'mobile',
-    nameAr: 'مركز إصلاح الهواتف (تجريبي)',
-    nameEn: 'PhoneCare Repair Center (demo)',
+    nameAr: 'مركز إصلاح الهواتف',
+    nameEn: 'PhoneCare Repair Center',
     kindAr: 'صيانة هواتف',
     kindEn: 'Phone repair',
     areaAr: 'وسط البلد',
@@ -74,7 +73,7 @@ const providers: Provider[] = [
   },
 ];
 
-const demoNames = [
+const names = [
   'سارة محمود', 'عمر خالد', 'منى حسن', 'كريم عادل', 'هبة سامي',
   'يوسف ناصر', 'نور الهدى', 'طارق فؤاد', 'ريم وليد', 'حسام الدين',
   'دينا أشرف', 'زياد عمرو',
@@ -95,7 +94,7 @@ function mk(
     id: uid(),
     providerId,
     serviceId,
-    customerName: `${demoNames[i % demoNames.length]} (تجريبي)`,
+    customerName: `${names[i % names.length]}`,
     phone: `0100-000-00${String(10 + i)}`,
     date,
     time,
@@ -141,6 +140,14 @@ export function seedState(): AppState {
     mk('mobile', 'diagnosis', 10, today, '11:00', 30, 'M-101', 'in-service'),
     mk('mobile', 'battery', 11, today, '11:30', 30, 'M-102', 'waiting'),
     mk('mobile', 'screen', 0, today, '12:00', 60, 'M-103', 'confirmed'),
+    // The demo client's own visit history (completed / cancelled),
+    // so "My visit history + Book again" has something to show.
+    { ...mk('clinic', 'cleaning', 3, yesterday, '11:00', 30, 'C-098', 'completed', 5),
+      customerName: 'عميل تجريبي', phone: '0100-000-0001', mine: true },
+    { ...mk('physio', 'session', 4, todayStr(-2), '10:00', 60, 'P-099', 'completed', 5),
+      customerName: 'عميل تجريبي', phone: '0100-000-0001', mine: true },
+    { ...mk('auto', 'oil', 5, todayStr(-3), '09:30', 30, 'A-099', 'cancelled'),
+      customerName: 'عميل تجريبي', phone: '0100-000-0001', mine: true },
   ];
   return {
     providers,
@@ -150,7 +157,7 @@ export function seedState(): AppState {
         id: uid(),
         providerId: 'clinic',
         serviceId: 'checkup',
-        customerName: 'ليلى إبراهيم (تجريبي)',
+        customerName: 'ليلى إبراهيم',
         phone: '0100-000-0099',
         date: today,
         time: '11:30',
